@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: time-tracker-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: time_tracker
+      POSTGRES_USER: time_tracker
+      POSTGRES_PASSWORD: time_tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - time-tracker-net
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: time-tracker-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      # Opcionales para modo “single user” sin master password
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - time-tracker-net
+
+volumes:
+  postgres_data:
+
+networks:
+  time-tracker-net:
+    driver: bridge
